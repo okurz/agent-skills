@@ -11,6 +11,9 @@ directory per skill with a `SKILL.md`.
 | `tools/check-internal-data.sh` | refuses secrets and internal hosts; run on every commit, CI runs it on pushes and PRs |
 | `tools/allowed-public.txt` | internal-looking strings that are deliberately public, one literal plus reason per line |
 
+The script accepts `--root <repository>` and reads that repository's own `tools/allowed-public.txt`, so another
+repository can run the same patterns with its own exceptions.
+
 Not vendored third-party skills: those are generated into `~/.agents/skills` from their own repositories.
 
 ## Use

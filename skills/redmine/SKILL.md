@@ -46,11 +46,16 @@ overrides.
   and renders markdown itself.
 - Reference other tickets as `#<id>` so Redmine auto-links them. Keep `poo#<id>` only
   where openQA tooling parses it (commit messages, job links).
-- 2-4 acceptance criteria, not one per assertion. If more are needed, split into
-  child tickets of a parent issue instead of a long checklist.
-- When the work spans several tickets, propose the parent issue that gives the
-  context (epic, tracker coordination) and set it via `parent_id`, or link the
-  existing parent.
+- 2-4 acceptance criteria, not one per assertion. Further work becomes sibling
+  tickets under the same parent, never children of this ticket.
+- Hierarchy is `[saga]` -> `[epic]` -> user story/feature/bug: saga and epic are
+  `coordination` tickets (the epic's `parent_id` is the saga), the story is an
+  `action` ticket whose `parent_id` is the epic. Three levels maximum. Action
+  tickets are leaves: no children, only siblings under the same epic or `relates`
+  links.
+- Propose the parent epic for context when creating a ticket: link the existing
+  epic via `parent_id`, or name the new `[epic]` coordination ticket and the
+  `[saga]` it belongs under.
 
 ## Write
 

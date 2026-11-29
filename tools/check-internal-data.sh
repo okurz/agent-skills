@@ -1,6 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/.."
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+while [ $# -gt 0 ]; do
+	case "$1" in
+		--root) root="$(cd "$2" && pwd)"; shift 2 ;;
+		-h | --help)
+			printf 'usage: %s [--root <repository>]\n' "$(basename "$0")"
+			exit 0
+			;;
+		*)
+			printf 'unknown argument: %s\n' "$1" >&2
+			exit 2
+			;;
+	esac
+done
 
 patterns=(
 	'-----BEGIN [A-Z ]*PRIVATE KEY-----'
@@ -21,13 +35,13 @@ patterns=(
 )
 
 allowed=()
-if [ -f tools/allowed-public.txt ]; then
+if [ -f "$root/tools/allowed-public.txt" ]; then
 	while IFS= read -r line; do
 		line="${line%%#*}"
 		line="$(printf '%s' "$line" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
 		[ -z "$line" ] && continue
 		allowed+=("$line")
-	done <tools/allowed-public.txt
+	done <"$root/tools/allowed-public.txt"
 fi
 
 fail=0
@@ -38,11 +52,11 @@ for pattern in "${patterns[@]}"; do
 		done
 		printf 'internal or sensitive data: %s\n' "$hit"
 		fail=1
-	done < <(git grep -nIE -e "$pattern" -- . ':!tools/allowed-public.txt' || true)
+	done < <(git -C "$root" grep -nIE -e "$pattern" -- . ':!tools/allowed-public.txt' || true)
 done
 
 if [ "$fail" -ne 0 ]; then
 	printf '\nRefused. Remove the data, or allowlist a deliberately public literal in tools/allowed-public.txt.\n' >&2
 	exit 1
 fi
-printf 'no internal or sensitive data found\n'
+printf 'no internal or sensitive data found in %s\n' "$root"
