@@ -31,7 +31,7 @@ configuration is not here: it stays in [okurz/opencode-config](https://github.co
 | `skills/<name>/SKILL.md` | one skill; frontmatter `name` equals the directory |
 | `scripts/check-skills.py` | the invariants above, enforced in CI |
 | `scripts/check-internal-data.sh` | refuses secrets and internal hosts; `--root <repo>` checks another checkout |
-| `scripts/allowed-public.txt` | internal-looking strings that are deliberately public, one literal plus reason per line |
+| `scripts/allowed-public.txt` | internal-looking strings that are deliberately public, one literal plus reason per line; `--root` reads that repository's `scripts/` or `tools/` copy |
 | `scripts/link-skills.sh` | dev-only installer for this machine: links the skills into `~/.agents/skills` and opencode V1 |
 | `scripts/sync-vendor-skills.sh` | pulls this checkout and the vendored upstreams, then re-links |
 | `vendor-passlist.txt` | which upstream skills are copied into `~/.agents/skills`, `<repo>:<path>` per line |
