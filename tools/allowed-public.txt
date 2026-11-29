@@ -1,0 +1,4 @@
+# Strings that look internal but are deliberately public: one literal, then "# reason".
+progress.opensuse.org # public openQA instance used by the openqa skills
+openqa.opensuse.org # public openQA instance
+github.com/okurz # this repository's owner
