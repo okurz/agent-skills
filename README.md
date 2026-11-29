@@ -33,6 +33,8 @@ configuration is not here: it stays in [okurz/opencode-config](https://github.co
 | `scripts/check-tasks.py` | plan files elsewhere: name, lifecycle directory, `Status:`, `## Approvals`, `## Gates`, `## Session starter`, blocked sections |
 | `scripts/check-internal-data.sh` | refuses secrets and internal hosts; `--root <repo>` checks another checkout |
 | `scripts/allowed-public.txt` | internal-looking strings that are deliberately public, one literal plus reason per line; `--root` reads that repository's `scripts/` or `tools/` copy |
+| `scripts/review.sh` | runs a fresh reviewer session over a diff in a scratch worktree and prints one JSON finding per line; `--fail-on` gates the exit code |
+| `scripts/review-verdict.py` | the validation behind `review.sh`: drops findings without a location in the diff and assigns the exit code |
 | `scripts/test.sh` | runs `tests/`, which drives each script against a fixture repository; in CI |
 | `scripts/link-skills.sh` | dev-only installer for this machine: links the skills into `~/.agents/skills` and opencode V1 |
 | `scripts/sync-vendor-skills.sh` | pulls this checkout and the vendored upstreams, then re-links |
