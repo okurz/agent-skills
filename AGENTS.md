@@ -22,3 +22,5 @@ Authoring rules for this repository. Harness configuration lives in
 - Commit messages follow the `git-workflow` skill and `.gitlint` here: a conventional title is required, a
   body is not, and CI lints the pushed range.
 - Both checks (`.github/workflows/`) gate `main`; a change that fails them is not merged by hand.
+- Plans are checked, not remembered: `scripts/check-tasks.py <plans-dir>` reads the plan contract of the
+  global `AGENTS.md` and fails on a missing `Status:` line, section, or blocked gate.
