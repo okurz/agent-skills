@@ -65,6 +65,7 @@ GitLab has no native `REQUEST_CHANGES` review verb. Map verdicts as follows:
   glab-as-bot mr approve <iid>
   ```
 - If a call fails with `403 {error: insufficient_scope}`, the token lacks `api` write scope; verify token permissions in `~/.config/review-assistant/<host-slug>.env`.
+- The token `glab` picks up from the keyring for personal work is read-only, so every write (MR create, note, approval) fails that way until the write-scoped token from `~/.gitlab_token_api_rw_<host-slug>` is passed as `GITLAB_TOKEN` for that call.
 
 ## Creating fork-to-upstream MRs
 
