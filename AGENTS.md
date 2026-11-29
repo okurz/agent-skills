@@ -19,5 +19,6 @@ Authoring rules for this repository. Harness configuration lives in
 
 - `SCOPE.md` decides whether a skill belongs here; `.out-of-scope/` holds a file per rejected direction with the
   reason, so it is not argued twice.
-- Commit messages follow the `git-workflow` skill, and `gitlint` runs after committing.
+- Commit messages follow the `git-workflow` skill and `.gitlint` here: a conventional title is required, a
+  body is not, and CI lints the pushed range.
 - Both checks (`.github/workflows/`) gate `main`; a change that fails them is not merged by hand.
