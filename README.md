@@ -24,6 +24,9 @@ ln -sfn ~/local/agent-skills/skills ~/.agents/skills/okurz
 `~/.agents/sync-vendor-skills.sh` pulls this checkout and the vendored upstreams in one run. opencode V1 reads
 `~/.config/opencode-1/opencode/skills`, which links the same directory.
 
+Elsewhere, install it as a pi package instead of linking: `pi install git:github.com/okurz/agent-skills`; the
+`pi.skills` key in `package.json` points pi at `./skills`.
+
 ## Rules
 
 - `skills/<name>/SKILL.md` needs `name` equal to the directory and a `description` starting with `Use` that

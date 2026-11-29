@@ -40,6 +40,18 @@ overrides.
   last, with `#<id>` references inline. One ticket per root cause.
 - Verify with `redmine-fetcher <new id>` and report the URL.
 
+## Text conventions
+
+- Do not hard-wrap the description or notes: one paragraph per line, Redmine wraps
+  and renders markdown itself.
+- Reference other tickets as `#<id>` so Redmine auto-links them. Keep `poo#<id>` only
+  where openQA tooling parses it (commit messages, job links).
+- 2-4 acceptance criteria, not one per assertion. If more are needed, split into
+  child tickets of a parent issue instead of a long checklist.
+- When the work spans several tickets, propose the parent issue that gives the
+  context (epic, tracker coordination) and set it via `parent_id`, or link the
+  existing parent.
+
 ## Write
 
 Redmine REST API: `PUT https://<host>/issues/<id>.json` with header `X-Redmine-API-Key`. Send only
