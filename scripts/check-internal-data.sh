@@ -59,7 +59,7 @@ for pattern in "${patterns[@]}"; do
 		done
 		printf 'internal or sensitive data: %s\n' "$hit"
 		fail=1
-	done < <(git -C "$root" grep -nIE -e "$pattern" -- . ':!scripts/allowed-public.txt' ':!tools/allowed-public.txt' || true)
+	done < <(git -C "$root" grep -nIEi -e "$pattern" -- . ':!scripts/allowed-public.txt' ':!tools/allowed-public.txt' || true)
 done
 
 if [ "$fail" -ne 0 ]; then
