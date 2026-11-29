@@ -35,13 +35,13 @@ patterns=(
 )
 
 allowed=()
-if [ -f "$root/tools/allowed-public.txt" ]; then
+if [ -f "$root/scripts/allowed-public.txt" ]; then
 	while IFS= read -r line; do
 		line="${line%%#*}"
 		line="$(printf '%s' "$line" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
 		[ -z "$line" ] && continue
 		allowed+=("$line")
-	done <"$root/tools/allowed-public.txt"
+	done <"$root/scripts/allowed-public.txt"
 fi
 
 fail=0
@@ -52,11 +52,11 @@ for pattern in "${patterns[@]}"; do
 		done
 		printf 'internal or sensitive data: %s\n' "$hit"
 		fail=1
-	done < <(git -C "$root" grep -nIE -e "$pattern" -- . ':!tools/allowed-public.txt' || true)
+	done < <(git -C "$root" grep -nIE -e "$pattern" -- . ':!scripts/allowed-public.txt' || true)
 done
 
 if [ "$fail" -ne 0 ]; then
-	printf '\nRefused. Remove the data, or allowlist a deliberately public literal in tools/allowed-public.txt.\n' >&2
+	printf '\nRefused. Remove the data, or allowlist a deliberately public literal in scripts/allowed-public.txt.\n' >&2
 	exit 1
 fi
 printf 'no internal or sensitive data found in %s\n' "$root"

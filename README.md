@@ -1,39 +1,52 @@
 # agent-skills
 
-Personal skills for coding agents, in the [Agent Skills](https://agentskills.io/specification) layout: one
-directory per skill with a `SKILL.md`.
+Skills my agents load on demand, in the [Agent Skills](https://agentskills.io/specification) layout. Harness
+configuration is not here: it stays in [okurz/opencode-config](https://github.com/okurz/opencode-config).
+
+## Skills
+
+| Skill | Use when |
+|---|---|
+| [branch-triage](skills/branch-triage/SKILL.md) | local branches or open pull requests need triage |
+| [code-review](skills/code-review/SKILL.md) | review comments, reviewer feedback or a pre-push review are addressed |
+| [colgrep](skills/colgrep/SKILL.md) | a behaviour has to be located, or semantic code search with colgrep |
+| [git-workflow](skills/git-workflow/SKILL.md) | committing, amending, squashing, rebasing, resolving conflicts, writing commit messages |
+| [gitlab-review](skills/gitlab-review/SKILL.md) | GitLab merge requests are inspected, triaged or approved |
+| [leap-sync](skills/leap-sync/SKILL.md) | Leap packages are synced from Factory or OBS build dependencies fail |
+| [openqa-llm-investigate](skills/openqa-llm-investigate/SKILL.md) | prompts, verdicts or classification of openqa-llm-investigate change |
+| [openqa-log-analysis](skills/openqa-log-analysis/SKILL.md) | openQA job logs are read or a failed openQA test is diagnosed |
+| [openqa-svirt](skills/openqa-svirt/SKILL.md) | the svirt/VMWare backend, VMFS images or ESXi worker caches change |
+| [perl-dev](skills/perl-dev/SKILL.md) | Perl or Mojolicious code is written, refactored or tested |
+| [pr-followup](skills/pr-followup/SKILL.md) | an open pull request is followed up in the same session |
+| [python-dev](skills/python-dev/SKILL.md) | Python code is written, refactored or tested |
+| [redmine](skills/redmine/SKILL.md) | Redmine tickets are read, created or updated |
+| [rpm-packaging](skills/rpm-packaging/SKILL.md) | specs, OBS build dependencies or native-extension link errors are handled |
+| [testing](skills/testing/SKILL.md) | tests, coverage, lint or type-check run before completion |
+| [video-download](skills/video-download/SKILL.md) | a Vimeo review link or a login-required video has to be fetched |
 
 ## Layout
 
 | Path | Purpose |
 |---|---|
 | `skills/<name>/SKILL.md` | one skill; frontmatter `name` equals the directory |
-| `tools/check-internal-data.sh` | refuses secrets and internal hosts; run on every commit, CI runs it on pushes and PRs |
-| `tools/allowed-public.txt` | internal-looking strings that are deliberately public, one literal plus reason per line |
+| `scripts/check-skills.py` | the invariants above, enforced in CI |
+| `scripts/check-internal-data.sh` | refuses secrets and internal hosts; `--root <repo>` checks another checkout |
+| `scripts/allowed-public.txt` | internal-looking strings that are deliberately public, one literal plus reason per line |
+| `scripts/link-skills.sh` | dev-only installer for this machine: links the skills into `~/.agents/skills` and opencode V1 |
+| `scripts/sync-vendor-skills.sh` | pulls this checkout and the vendored upstreams, then re-links |
+| `vendor-passlist.txt` | which upstream skills are copied into `~/.agents/skills`, `<repo>:<path>` per line |
+| `SCOPE.md`, `.out-of-scope/` | what belongs here, and what was rejected with the reason |
 
-The script accepts `--root <repository>` and reads that repository's own `tools/allowed-public.txt`, so another
-repository can run the same patterns with its own exceptions.
+## Install
 
-Not vendored third-party skills: those are generated into `~/.agents/skills` from their own repositories.
+`~/.agents/skills` is the root opencode V2 and pi both scan, so one link is enough:
 
-## Use
-
-The checkout is consumed through `~/.agents/skills`, the root opencode and pi both scan:
-
-```
+```sh
 ln -sfn ~/local/agent-skills/skills ~/.agents/skills/okurz
 ```
 
-`~/.agents/sync-vendor-skills.sh` pulls this checkout and the vendored upstreams in one run. opencode V1 reads
-`~/.config/opencode-1/opencode/skills`, which links the same directory.
+`scripts/link-skills.sh` creates that link, keeps the flat links opencode V1 needs, and drops dangling ones.
+On a machine without the checkout, install it as a pi package instead:
+`pi install git:github.com/okurz/agent-skills`.
 
-Elsewhere, install it as a pi package instead of linking: `pi install git:github.com/okurz/agent-skills`; the
-`pi.skills` key in `package.json` points pi at `./skills`.
-
-## Rules
-
-- `skills/<name>/SKILL.md` needs `name` equal to the directory and a `description` starting with `Use` that
-  names the triggering situations.
-- Nothing internal becomes public: tokens, keys, private IPs, `/home/<user>` paths and internal hosts fail the
-  check. Add a justified line to `tools/allowed-public.txt` instead of weakening a pattern.
-- One topic per skill; procedures that belong to a repository stay in that repository.
+Authoring rules are in [AGENTS.md](AGENTS.md). Both checks run on every push and pull request.
