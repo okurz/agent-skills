@@ -1,6 +1,6 @@
 ---
 name: gitlab-review
-description: Use when inspecting, reviewing, triaging, commenting, or approving GitLab merge requests using glab or glab-as-bot.
+description: Use when inspecting, reviewing, triaging, sweeping own, commenting, or approving GitLab merge requests using glab or glab-as-bot.
 ---
 
 # GitLab merge request review
@@ -75,3 +75,15 @@ GitLab has no native `REQUEST_CHANGES` review verb. Map verdicts as follows:
   `POST projects/<fork>%2F<repo>/merge_requests -f source_branch=<b> -f target_branch=master -f target_project_id=<upstream id>`.
 - Verify with `.../merge_requests/<iid>`: `sha` non-null, `has_conflicts: false`, and `.../changes` listing
   the expected files.
+
+## Sweeping own MRs
+
+`pr-sweep` drives GitHub only; on a GitLab remote select the open MRs authored by the active user
+with the same flag semantics: drafts stay out even with `--all`, which only adds MRs without
+feedback, and without `--all` keep only MRs that owe an answer — an unresolved thread whose last
+non-system note is not mine, a failing pipeline, or a conflict. A thread I answered last is
+answered even while unresolved. Verify a stale `detailed_merge_status` with
+`git merge-tree --write-tree origin/master` against the fetched `refs/merge-requests/<iid>/head`,
+and reuse the checkout that already has the branch, else
+`git worktree add ~/local/worktrees/<repo>-<iid> <branch>`. Report state, worktree and fix command;
+with `--apply` verify, commit, force-push to the fork and reply. Follow `pr-followup` for the loop.
