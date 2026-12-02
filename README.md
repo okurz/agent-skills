@@ -12,6 +12,7 @@ configuration is not here: it stays in [okurz/opencode-config](https://github.co
 | [colgrep](skills/colgrep/SKILL.md) | a behaviour has to be located, or semantic code search with colgrep |
 | [git-workflow](skills/git-workflow/SKILL.md) | committing, amending, squashing, rebasing, resolving conflicts, writing commit messages |
 | [gitlab-review](skills/gitlab-review/SKILL.md) | GitLab merge requests are inspected, triaged or approved |
+| [hackweek](skills/hackweek/SKILL.md) | Hack Week project pages are read, drafted or formatted |
 | [leap-sync](skills/leap-sync/SKILL.md) | Leap packages are synced from Factory or OBS build dependencies fail |
 | [openqa-llm-investigate](skills/openqa-llm-investigate/SKILL.md) | prompts, verdicts or classification of openqa-llm-investigate change |
 | [openqa-log-analysis](skills/openqa-log-analysis/SKILL.md) | openQA job logs are read or a failed openQA test is diagnosed |
