@@ -51,8 +51,13 @@ answers; an applied point without its reply is `unfinished`, not done.
 
 Push to the remote that holds the PR head, not to `origin`: in a fork checkout `origin` is the
 upstream repo and the head lives in the fork (`gh pr view <n> --json headRepositoryOwner`, then
-`git ls-remote <remote> 'refs/heads/<branch>'`). A push reporting `[new branch]` created a stray
-branch upstream — delete it and push to the fork instead. Read the base branch from `origin`
+`git ls-remote <remote> 'refs/heads/<branch>'`). A push reporting `[new branch]` created a branch
+upstream, so push to the fork instead; before deleting that stray ref, check that no open PR bases
+on it (`gh pr list --state open --json number,baseRefName`). A stacked PR whose base lives upstream
+is closed within a second when its base branch disappears, and that base is content the review
+needs, not a stray: leave it alone and name the PR it serves. Never answer a review with
+`git push --delete` or `gh pr close`. A stack whose base is `master` and whose branch carries its
+parent's commits needs no upstream branch at all, so prefer it. Read the base branch from `origin`
 regardless, and re-check `git ls-remote origin` after a rebase so automerge sees a linear branch.
 A force-push notifies nobody: post the thread reply in the same run, naming the pushed commit.
 
