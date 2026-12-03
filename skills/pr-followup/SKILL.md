@@ -30,8 +30,11 @@ actionable: report the state plus the single remaining blocker ("nothing to do" 
 ## Dedupe
 
 Keep handled ids in `~/.cache/pr-followup/<owner>-<repo>-<n>.json` (`comment_ids`, `review_ids`,
-`handled_head`), updated after the fix is pushed, so a resumed session reacts only to what is new
-instead of re-reading the whole thread.
+`handled_head`, `replied_ids`), updated after the fix is pushed, so a resumed session reacts only to
+what is new instead of re-reading the whole thread. A comment id is handled only when `replied_ids`
+names its reply at the pushed head; a force-push is not a reply. When a point comes from another PR
+and is ported, store `origin_pr` and `origin_comment_ids` and reply on the origin thread: a per-PR
+cache cannot see that thread.
 
 ## Reacting
 
@@ -40,8 +43,9 @@ and draft thread replies and pause for approval before editing or pushing. Unatt
 (`--auto`) is allowed only when the user pre-authorized it; a `/pr-sweep` session is unattended
 (`PR_SWEEP=1`), so it reports its fix set and stops instead of pausing, and applies nothing unless
 `PR_SWEEP_APPLY=1` (`--apply`) is set. Verify (repo tests, lint, coverage), push, reply, update the
-cache, then wait again. Replying belongs to this loop, which unlike `/address-review` reports the
-pushed fix in the thread it answers.
+cache, then wait again. Reply in the run that pushes: a batch over PRs or repos does not defer it.
+Replying belongs to this loop, which unlike `/address-review` reports the pushed fix in the thread it
+answers; an applied point without its reply is `unfinished`, not done.
 
 ## Pushing
 
@@ -50,6 +54,7 @@ upstream repo and the head lives in the fork (`gh pr view <n> --json headReposit
 `git ls-remote <remote> 'refs/heads/<branch>'`). A push reporting `[new branch]` created a stray
 branch upstream — delete it and push to the fork instead. Read the base branch from `origin`
 regardless, and re-check `git ls-remote origin` after a rebase so automerge sees a linear branch.
+A force-push notifies nobody: post the thread reply in the same run, naming the pushed commit.
 
 ## Several PRs
 
@@ -72,7 +77,8 @@ More than one own open PR that owes an answer: `/pr-sweep` drives the loop inste
 - **Resume**: `<cache>/<slug>.json` records the head each session worked on, `<cache>/logs/<slug>.log`
   its JSONL transcript, so a run started with `setsid … &` can be tailed from a later call. A session
   killed at the timeout leaves its checkout mid-operation: that reports as `unfinished` with the command
-  that finishes it, and a branch rebased past the PR head still counts as workable. Set
+  that finishes it, and a branch rebased past the PR head still counts as workable. A cached
+  `handled_head` without the matching `replied_ids` also reports as `unfinished`. Set
   `PR_SWEEP_MODEL` when the runner's own default model is unavailable.
 
 ## Stopping
