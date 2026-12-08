@@ -41,15 +41,42 @@ cache cannot see that thread.
 Evaluate each new item with the `code-review` skill, then present the fix set, prevention findings
 and draft thread replies and pause for approval before editing or pushing. Unattended application
 (`--auto`) is allowed only when the user pre-authorized it; a `/pr-sweep` session is unattended
-(`PR_SWEEP=1`), so it reports its fix set and stops instead of pausing, and applies nothing unless
-`PR_SWEEP_APPLY=1` (`--apply`) is set. Verify (repo tests, lint, coverage), then run
-`/pre-push-review` over `origin/HEAD..HEAD` and resolve every `blocker`/`should-fix` before
-pushing — the reviewer reads `review-checklist.md`, so this catches what the session missed (e.g. a
-check an existing test target already runs). Skip it only for an empty diff (a reply-only reaction)
-or with `--no-pre-push-review`. Push, reply, update the cache, then wait again. Reply in the run
-that pushes: a batch over PRs or repos does not defer it.
+(`PR_SWEEP=1`), so it reports its fix set and stops instead of pausing, and applies no code unless
+`PR_SWEEP_APPLY=1` (`--apply`) and posts no reply unless `PR_SWEEP_APPLY_COMMENTS=1`
+(`--post-replies`) is set too; otherwise it writes the body to
+`~/.cache/pr-followup/drafts/<owner>-<repo>-<n>.md` and names the path. Verify (repo tests, lint,
+coverage), then run `/pre-push-review` over `origin/HEAD..HEAD` and resolve every
+`blocker`/`should-fix` before pushing — the reviewer reads `review-checklist.md`, so this catches
+what the session missed (e.g. a check an existing test target already runs). Skip it only for an
+empty diff (a reply-only reaction) or with `--no-pre-push-review`. Push, reply when permitted
+(`Public text`), update the cache, then wait again. Reply in the run that pushes: a batch over PRs
+or repos does not defer it.
 Replying belongs to this loop, which unlike `/address-review` reports the pushed fix in the thread it
 answers; an applied point without its reply is `unfinished`, not done.
+
+## Public text
+
+A thread reply is a statement about the project, written for a reviewer who never saw this session,
+not chat with the user: `Voice (chat)` does not apply to it.
+
+- **Name the subject.** A sentence that decides something names what it decides: "the PR", "the
+  per-PID temp name", "commit <sha>". Never close on `this`, `it` or `that` alone.
+- **State one decision**, from a small vocabulary: `Pushed <sha>: …` with the real commit,
+  `Closing as withdrawn`, `Keeping this as <scope>`, `Re-scoped to <scope>`, `No change: <reason>`,
+  or `Pending approval: <fix set>` for a draft whose fix is not pushed yet. A conclusion that reads
+  as either merge or drop ("this should go") is not a decision, and `Pushed <sha>` before the push
+  happened asserts something the branch does not show.
+- **Never address the reviewer with an imperative** ("name the scenario", "point me at it"), and
+  never ask them for evidence after the first round: state what the tree shows, or say there is
+  none. One question is allowed only when the answer changes the next commit, and it names the
+  default.
+- **A thread whose remaining blocker is an author decision gets no reply.** Report the decision to
+  the user and stop; a question only the author can answer hands the thread back.
+- **Gate the post.** Write the body to the draft file with the file tool, confirm it with `test -f`
+  before naming the path in the report, and run `pr-reply-check <body>`: no `blocker` may remain,
+  and the run must carry `--post-replies`. A draft reported without its file is a claim the sweep
+  checks. Never reword a body after the facts step or soften a verified conclusion for tone: that
+  rewrite is where a clear concession turns into an ambiguous one.
 
 ## Pushing
 
