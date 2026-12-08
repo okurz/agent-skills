@@ -42,8 +42,12 @@ Evaluate each new item with the `code-review` skill, then present the fix set, p
 and draft thread replies and pause for approval before editing or pushing. Unattended application
 (`--auto`) is allowed only when the user pre-authorized it; a `/pr-sweep` session is unattended
 (`PR_SWEEP=1`), so it reports its fix set and stops instead of pausing, and applies nothing unless
-`PR_SWEEP_APPLY=1` (`--apply`) is set. Verify (repo tests, lint, coverage), push, reply, update the
-cache, then wait again. Reply in the run that pushes: a batch over PRs or repos does not defer it.
+`PR_SWEEP_APPLY=1` (`--apply`) is set. Verify (repo tests, lint, coverage), then run
+`/pre-push-review` over `origin/HEAD..HEAD` and resolve every `blocker`/`should-fix` before
+pushing — the reviewer reads `review-checklist.md`, so this catches what the session missed (e.g. a
+check an existing test target already runs). Skip it only for an empty diff (a reply-only reaction)
+or with `--no-pre-push-review`. Push, reply, update the cache, then wait again. Reply in the run
+that pushes: a batch over PRs or repos does not defer it.
 Replying belongs to this loop, which unlike `/address-review` reports the pushed fix in the thread it
 answers; an applied point without its reply is `unfinished`, not done.
 
