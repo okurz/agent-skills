@@ -44,8 +44,11 @@ overrides. The file is `key = value`, so strip whitespace around both parts when
 
 - Do not hard-wrap the description or notes: one paragraph per line, Redmine wraps
   and renders markdown itself.
-- Reference other tickets as `#<id>` so Redmine auto-links them. Keep `poo#<id>` only
-  where openQA tooling parses it (commit messages, job links).
+- Reference Redmine tickets as `#<id>`; never write `poo#<id>` in Redmine text, that
+  prefix belongs to commit messages and job links where openQA tooling parses it.
+- Refer to pull/merge requests by full URL, never as `#<n>`: Redmine auto-links `#<n>`
+  to issue n, so `PR #8188` points at issue 8188. Write
+  `https://github.com/os-autoinst/openQA/pull/8188`.
 - 2-4 acceptance criteria, not one per assertion. Further work becomes sibling
   tickets under the same parent, never children of this ticket.
 - Hierarchy is `[saga]` -> `[epic]` -> user story/feature/bug: saga and epic are
@@ -73,7 +76,9 @@ the fields that change:
 }
 ```
 
-- `notes` appends a journal entry; put the MR/PR link on its own line.
+- `notes` appends a journal entry; put the MR/PR link on its own line. Journals cannot
+  be edited through the REST API (`GET /journals/<id>.json` is 404), so proofread the
+  note first; a correction is another note.
 - IDs come from the ticket JSON, not its labels. Look them up in the same call:
   `GET /issues/<id>.json` (status/assignee/priority carry `id`), `GET /issue_statuses.json`
 (`/statuses.json` is 404 on progress.opensuse.org).
