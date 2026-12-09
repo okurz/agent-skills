@@ -39,12 +39,14 @@ cache cannot see that thread.
 ## Reacting
 
 Evaluate each new item with the `code-review` skill, then present the fix set, prevention findings
-and draft thread replies and pause for approval before editing or pushing. Unattended application
+and draft thread replies, with each reply body pasted in full, and pause for approval before
+editing or pushing. Unattended application
 (`--auto`) is allowed only when the user pre-authorized it; a `/pr-sweep` session is unattended
 (`PR_SWEEP=1`), so it reports its fix set and stops instead of pausing, and applies no code unless
 `PR_SWEEP_APPLY=1` (`--apply`) and posts no reply unless `PR_SWEEP_APPLY_COMMENTS=1`
 (`--post-replies`) is set too; otherwise it writes the body to
-`~/.cache/pr-followup/drafts/<owner>-<repo>-<n>.md` and names the path. Verify (repo tests, lint,
+`~/.cache/pr-followup/drafts/<owner>-<repo>-<n>.md` and reports it: the reply body is pasted into
+the session message with the path as a pointer, since the reader does not open the file. Verify (repo tests, lint,
 coverage), then run `/pre-push-review` over `origin/HEAD..HEAD` and resolve every
 `blocker`/`should-fix` before pushing — the reviewer reads `review-checklist.md`, so this catches
 what the session missed (e.g. a check an existing test target already runs). Skip it only for an
@@ -77,8 +79,9 @@ not chat with the user: `Voice (chat)` does not apply to it.
 - **Gate the post.** Write the body to the draft file with the file tool, confirm it with `test -f`
   before naming the path in the report, and run `pr-reply-check <body>`: no `blocker` may remain,
   and the run must carry `--post-replies`. A draft reported without its file is a claim the sweep
-  checks. Never reword a body after the facts step or soften a verified conclusion for tone: that
-  rewrite is where a clear concession turns into an ambiguous one.
+  checks; a draft reported by path alone leaves the reader to open a file, so paste its body in the
+  session and keep the path as the pointer. Never reword a body after the facts step or soften a
+  verified conclusion for tone: that rewrite is where a clear concession turns into an ambiguous one.
 
 ## Pushing
 
