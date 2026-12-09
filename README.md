@@ -44,7 +44,19 @@ configuration is not here: it stays in [okurz/opencode-config](https://github.co
 
 ## Install
 
-`~/.agents/skills` is the root opencode V2 and pi both scan, so one link is enough:
+Any harness, with the [`skills`](https://skills.sh) installer (Node 22.20 or newer):
+
+```sh
+npx skills add okurz/agent-skills -g                             # pick skills and agents, global
+npx skills add okurz/agent-skills -a opencode                    # into the current project
+npx skills add okurz/agent-skills --skill git-workflow -a pi     # one skill only
+```
+
+`-g` installs into the agent's global directory (`~/.config/opencode/skills/` for opencode, `~/.agents/skills/`
+for pi), without it into the current project's `.agents/skills/`. Update with `npx skills update`.
+
+Manual, tracking this checkout: `~/.agents/skills` is the root opencode V2 and pi both scan, so one link is
+enough:
 
 ```sh
 ln -sfn ~/local/agent-skills/skills ~/.agents/skills/okurz
@@ -53,5 +65,9 @@ ln -sfn ~/local/agent-skills/skills ~/.agents/skills/okurz
 `scripts/link-skills.sh` creates that link, keeps the flat links opencode V1 needs, and drops dangling ones.
 On a machine without the checkout, install it as a pi package instead:
 `pi install git:github.com/okurz/agent-skills`.
+
+Use one install method only: a second installed copy reports every skill name twice, and `npx skills add`
+repoints the agent directories at its own pinned copy, so the checkout linked by hand stops being what the agent
+reads.
 
 Authoring rules are in [AGENTS.md](AGENTS.md). Both checks run on every push and pull request.
