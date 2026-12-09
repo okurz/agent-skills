@@ -64,10 +64,14 @@ not chat with the user: `Voice (chat)` does not apply to it.
 - **Name the subject.** A sentence that decides something names what it decides: "the PR", "the
   per-PID temp name", "commit <sha>". Never close on `this`, `it` or `that` alone.
 - **State one decision**, from a small vocabulary: `Pushed <sha>: …` with the real commit,
-  `Closing as withdrawn`, `Keeping this as <scope>`, `Re-scoped to <scope>`, `No change: <reason>`,
-  or `Pending approval: <fix set>` for a draft whose fix is not pushed yet. A conclusion that reads
-  as either merge or drop ("this should go") is not a decision, and `Pushed <sha>` before the push
-  happened asserts something the branch does not show.
+  `Closing as withdrawn`, `Keeping this as <scope>`, `Re-scoped to <scope>`, `No change: <reason>`.
+  A reply that waits for a push is not postable: keep it in the draft with the placeholder and post
+  it only once the commit exists, because a comment is not a promise to the reviewer. A conclusion
+  that reads as either merge or drop ("this should go") is not a decision, and `Pushed <sha>`
+  before the push happened asserts something the branch does not show.
+- **Check a claim before conceding.** A concession names the evidence that supports the reviewer.
+  When the claim is wrong, answer `No change: <file:line>` instead of agreeing to delete working
+  code; a reviewer's confidence, including a review bot's, is not evidence.
 - **Never address the reviewer with an imperative** ("name the scenario", "point me at it"), and
   never ask them for evidence after the first round: state what the tree shows, or say there is
   none. One question is allowed only when the answer changes the next commit, and it names the
