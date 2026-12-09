@@ -71,7 +71,9 @@ not chat with the user: `Voice (chat)` does not apply to it.
   none. One question is allowed only when the answer changes the next commit, and it names the
   default.
 - **A thread whose remaining blocker is an author decision gets no reply.** Report the decision to
-  the user and stop; a question only the author can answer hands the thread back.
+  the user and stop — the user is the author, so a reply never defers that call to unnamed
+  "maintainers" and never calls an own rebase "unilateral": name the recommendation, or take the
+  decision from the plan's `## Approvals`.
 - **Gate the post.** Write the body to the draft file with the file tool, confirm it with `test -f`
   before naming the path in the report, and run `pr-reply-check <body>`: no `blocker` may remain,
   and the run must carry `--post-replies`. A draft reported without its file is a claim the sweep
