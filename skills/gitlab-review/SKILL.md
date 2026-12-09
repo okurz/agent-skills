@@ -64,10 +64,10 @@ GitLab has no native `REQUEST_CHANGES` review verb. Map verdicts as follows:
   ```sh
   glab-as-bot mr approve <iid>
   ```
-- If a call fails with `403 {error: insufficient_scope}`, the token lacks `api` write scope; verify token permissions in `~/.config/review-assistant/<host-slug>.env`.
-- The token `glab` picks up from the keyring for personal work is read-only, so every write (MR create, note, approval) fails that way until the write-scoped token, kept outside any version-controlled tree at `~/.secrets/gitlab_<host-slug>_api_key`, is passed for that call; `glab` defaults to gitlab.com, so set the host too:
+- If a call fails with `403 {error: insufficient_scope}`, the token lacks `api` write scope for the project the call goes to; `glab mr create` runs the call in the project of the branch's remote, so a fork remote makes a token scoped to the upstream fail there. Verify token permissions in `~/.config/review-assistant/<host-slug>.env`.
+- The token `glab` picks up from the keyring for personal work is read-only, so every write (MR create, note, approval) fails that way until the write-scoped token, kept outside any version-controlled tree at `~/.secrets/gitlab_<host_slug>_api_key`, is passed for that call. The secret file spells the slug with underscores where `<host-slug>` uses dashes (`gitlab-suse-de` becomes `gitlab_suse_de_api_key`). `glab` defaults to gitlab.com, so set the host too:
   ```sh
-  GITLAB_HOST=<host> GITLAB_TOKEN=$(cat ~/.secrets/gitlab_<host-slug>_api_key) glab mr note <iid> -m '...'
+  GITLAB_HOST=<host> GITLAB_TOKEN=$(cat ~/.secrets/gitlab_<host_slug>_api_key) glab mr note <iid> -m '...'
   ```
 
 ## Creating fork-to-upstream MRs
@@ -78,6 +78,14 @@ GitLab has no native `REQUEST_CHANGES` review verb. Map verdicts as follows:
   `POST projects/<fork>%2F<repo>/merge_requests -f source_branch=<b> -f target_branch=master -f target_project_id=<upstream id>`.
 - Verify with `.../merge_requests/<iid>`: `sha` non-null, `has_conflicts: false`, and `.../changes` listing
   the expected files.
+- With no write token at hand, create the MR from the push itself. Push options reject newline characters, so the
+  description is one line and the reasoning belongs in the commit body:
+  ```sh
+  git push <remote> <branch> -o merge_request.create -o merge_request.target=master \
+    -o merge_request.title='<title>' -o merge_request.description='<one line>'
+  ```
+  The ref must move for the options to be processed: an already pushed branch needs a delete and re-push.
+  Verify with `glab mr view <iid>`; the keyring token reads MRs fine even when it cannot create them.
 
 ## Sweeping own MRs
 
