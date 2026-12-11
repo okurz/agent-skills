@@ -51,6 +51,10 @@ overrides. The file is `key = value`, so strip whitespace around both parts when
   `https://github.com/os-autoinst/openQA/pull/8188`.
 - 2-4 acceptance criteria, not one per assertion. Further work becomes sibling
   tickets under the same parent, never children of this ticket.
+- Headings and criteria are literal markdown: `## Motivation`, `## Acceptance criteria` and
+  `* **AC1:** text`. Re-read a proposed description for those exact characters before showing
+  it: a bold-only `**Motivation**`, a `###` heading or a bare `AC1:` is a defect, and after
+  publishing it costs a second note.
 - Hierarchy is `[saga]` -> `[epic]` -> user story/feature/bug: saga and epic are
   `coordination` tickets (the epic's parent is the saga), the story is an `action`
   ticket whose parent is the epic; the REST field is `parent_issue_id`. Three levels
@@ -81,7 +85,7 @@ the fields that change:
   note first; a correction is another note.
 - IDs come from the ticket JSON, not its labels. Look them up in the same call:
   `GET /issues/<id>.json` (status/assignee/priority carry `id`), `GET /issue_statuses.json`
-(`/statuses.json` is 404 on progress.opensuse.org).
+  (`/statuses.json` is 404 on progress.opensuse.org).
 
 Run the request with `ctx_execute` (python `requests`), never `curl`/`wget`/`webfetch`; one request
 per tool call, explicit `timeout`, reuse the fetcher's config loader, never print the token, and
