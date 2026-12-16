@@ -10,6 +10,9 @@ description: Use when reading, creating, or updating Redmine tickets on progress
 `redmine-fetcher <id>` prints the ticket summary, description, and journals (read-only). It loads
 `~/.query_redminerc` (`redmine-host=`, `redmine-token=`) with `REDMINE_HOST`/`REDMINE_API_TOKEN`
 overrides. The file is `key = value`, so strip whitespace around both parts when parsing it.
+progress.opensuse.org answers every API path with the anubis proof-of-work interstitial (403 and an
+"openSUSE check" page) instead of the JSON; the fetcher passes it through `~/.local/bin/anubis-get`
+by itself, so a hand-written request has to do the same.
 
 ## Create
 
@@ -91,7 +94,9 @@ Run the request with `ctx_execute` (python `requests`), never `curl`/`wget`/`web
 per tool call, explicit `timeout`, reuse the fetcher's config loader, never print the token, and
 retry once on `503 server busy` (single-slot endpoints). Before a write, confirm the token is
 non-empty and `GET /users/current.json` returns your login: an empty or wrong key still reads
-public data anonymously and only the write fails with 403.
+public data anonymously and only the write fails with 403. Writes sit behind the same frontend, so
+solve the challenge in the session that sends the PUT and reuse that session; a fresh session
+without the challenge cookie is answered by the interstitial instead of a result.
 
 Policy: show the exact note text, or subject and description for a new ticket, first; write only
 after explicit approval, then verify with `redmine-fetcher <id>`. Leave the ticket In Progress until the MR
