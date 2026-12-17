@@ -8,6 +8,9 @@ description: Use when fixing a CVE/VUL security bug for an RPM package across op
 - Read the security bug, all comments and referenced commits; identify the fixed upstream version. Confirm
   the devel source contains every referenced fix (changelogs may omit the CVE number) and check dependencies,
   spec compatibility and build logs across the target repositories.
+- Batch triage: group related bugs by package and fixed version, check whether one existing update already
+  covers every referenced CVE, and reuse its submission list instead of creating duplicate requests per bug.
+  Sort the queue by priority and nearest deadline; update every covered bug with the shared submission URLs.
 - Enumerate every affected supported channel, not just one: Factory, openSUSE Leap/Backports update projects,
   internal SUSE codestreams and product git branches. Separate active channels from EOL or legacy projects.
 - Prepare the source once, then adapt spec/changelog per target. Include `bsc#`/CVE references in the
