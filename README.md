@@ -22,6 +22,7 @@ configuration is not here: it stays in [okurz/opencode-config](https://github.co
 | [python-dev](skills/python-dev/SKILL.md) | Python code is written, refactored or tested |
 | [redmine](skills/redmine/SKILL.md) | Redmine tickets are read, created or updated |
 | [rpm-packaging](skills/rpm-packaging/SKILL.md) | specs, OBS build dependencies or native-extension link errors are handled |
+| [slack-handoff](skills/slack-handoff/SKILL.md) | a Slack thread is handed off to become a plan or ticket |
 | [testing](skills/testing/SKILL.md) | tests, coverage, lint or type-check run before completion |
 | [video-download](skills/video-download/SKILL.md) | a Vimeo review link or a login-required video has to be fetched |
 
