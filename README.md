@@ -14,6 +14,8 @@ configuration is not here: it stays in [okurz/opencode-config](https://github.co
 | [gitlab-review](skills/gitlab-review/SKILL.md) | GitLab merge requests are inspected, triaged or approved |
 | [hackweek](skills/hackweek/SKILL.md) | Hack Week project pages are read, drafted or formatted |
 | [leap-sync](skills/leap-sync/SKILL.md) | Leap packages are synced from Factory or OBS build dependencies fail |
+| [obs-authentication](skills/obs-authentication/SKILL.md) | osc credentials, keyring/SSH auth or wrong-account requests are handled |
+| [obs-package-updates](skills/obs-package-updates/SKILL.md) | package updates are submitted to openSUSE OBS Factory, Leap or Backports |
 | [openqa-llm-investigate](skills/openqa-llm-investigate/SKILL.md) | prompts, verdicts or classification of openqa-llm-investigate change |
 | [openqa-log-analysis](skills/openqa-log-analysis/SKILL.md) | openQA job logs are read or a failed openQA test is diagnosed |
 | [openqa-svirt](skills/openqa-svirt/SKILL.md) | the svirt/VMWare backend, VMFS images or ESXi worker caches change |
@@ -22,6 +24,7 @@ configuration is not here: it stays in [okurz/opencode-config](https://github.co
 | [python-dev](skills/python-dev/SKILL.md) | Python code is written, refactored or tested |
 | [redmine](skills/redmine/SKILL.md) | Redmine tickets are read, created or updated |
 | [rpm-packaging](skills/rpm-packaging/SKILL.md) | specs, OBS build dependencies or native-extension link errors are handled |
+| [security-update-workflow](skills/security-update-workflow/SKILL.md) | a CVE/VUL RPM update spans openSUSE and SUSE channels |
 | [slack-handoff](skills/slack-handoff/SKILL.md) | a Slack thread is handed off to become a plan or ticket |
 | [testing](skills/testing/SKILL.md) | tests, coverage, lint or type-check run before completion |
 | [video-download](skills/video-download/SKILL.md) | a Vimeo review link or a login-required video has to be fetched |
