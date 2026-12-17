@@ -28,7 +28,11 @@ while IFS= read -r entry; do
 done <"$PASSLIST"
 
 for f in "$VROOT"/addyosmani/.claude/commands/*.md; do
-	sed 's/agent-skills://g' "$f" >"$CMDS/addy-$(basename "$f" .md).md"
+	name="$(basename "$f" .md)"
+	case "$name" in
+	ship | webperf) continue ;;
+	esac
+	sed 's/agent-skills://g' "$f" >"$CMDS/addy-$name.md"
 done
 
 "$REPO/scripts/link-skills.sh"
