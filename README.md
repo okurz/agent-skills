@@ -23,6 +23,7 @@ configuration is not here: it stays in [okurz/opencode-config](https://github.co
 | [pr-followup](skills/pr-followup/SKILL.md) | an open pull request is followed up in the same session |
 | [python-dev](skills/python-dev/SKILL.md) | Python code is written, refactored or tested |
 | [redmine](skills/redmine/SKILL.md) | Redmine tickets are read, created or updated |
+| [review-analysis](skills/review-analysis/SKILL.md) | review comments are classified or recurring review feedback becomes durable prevention |
 | [rpm-packaging](skills/rpm-packaging/SKILL.md) | specs, OBS build dependencies or native-extension link errors are handled |
 | [security-update-workflow](skills/security-update-workflow/SKILL.md) | a CVE/VUL RPM update spans openSUSE and SUSE channels |
 | [slack-handoff](skills/slack-handoff/SKILL.md) | a Slack thread is handed off to become a plan or ticket |
