@@ -43,8 +43,8 @@ by itself, so a hand-written request has to do the same.
   last, with `#<id>` references inline. One ticket per root cause.
 - Do not copy `size:` labels such as `size:S` into a proposed subject from existing tickets: the team
   assigns them in joined estimation. Include one only when the user or team explicitly provided it.
-- Use this exact shape for a new ticket description; existing tickets may differ (for example `## Motivation`),
-  so do not copy their headings or labels:
+- Use this exact shape for a new ticket description unless a dedicated template below applies (lessons-learned
+  tickets have their own shape); do not copy headings or labels from unrelated existing tickets:
 
   ```text
   ## Observation
@@ -72,7 +72,8 @@ by itself, so a hand-written request has to do the same.
 - 2-4 acceptance criteria, not one per assertion. Further work becomes sibling
   tickets under the same parent, never children of this ticket.
 - Headings and criteria are literal markdown: `## Observation`, `## Acceptance criteria`, `## Suggestions`
-  and `* **AC1:** text`, in that order with `## Suggestions` last. Re-read a proposed description for
+  and `* **AC1:** text`, in that order with `## Suggestions` last for the default shape (dedicated
+  templates such as lessons-learned tickets add their own sections). Re-read a proposed description for
   those exact characters before showing it: a bold-only `**Observation**`, a `###` heading, a missing
   section or a bare `AC1:` is a defect, and after publishing it costs a second note. Show the exact
   subject and description in fenced code blocks so the literal formatting stays visible.
@@ -84,6 +85,28 @@ by itself, so a hand-written request has to do the same.
 - Propose the parent epic for context when creating a ticket: link the existing
   epic via `parent_issue_id`, or name the new `[epic]` coordination ticket and the
   `[saga]` it belongs under.
+
+## Lessons learned tickets
+
+This ticket kind uses its own format: create it before the analysis, then document the results in the same ticket. Use title `[infra] Conduct lessons learned "Five Why" analysis for "<event or problem>"` (or the project's usual prefix), tracker `action`, category `Organisational` (814), and the same parent epic as the related incident ticket when one exists. Recent examples: #199643, #196073, #190059 and #206832.
+
+Create the ticket with this template:
+
+```markdown
+## Motivation
+<what happened, impact and links>
+
+## Acceptance criteria
+* **AC1:** A [Five-Whys](https://en.wikipedia.org/wiki/Five_whys) analysis has been conducted and results documented
+* **AC2:** Improvements are planned
+
+## Suggestions
+* Conduct "Five-Whys" analysis for the topic
+* Identify follow-up tasks in tickets
+* Organize a call to conduct the 5 whys
+```
+
+After the team session, edit the description to append `## What Happened?` and `## Five Whys` below `## Suggestions`. In `## Five Whys`, number each why question and label answers `A<q>-<n>:` with nested tasks `T<q>-<a>-<n>:` (or improvements `I<q>-<a>-<n>:`) that link the follow-up ticket or PR; mark unfinished items `*TODO*` and completed items `*DONE*`. File each follow-up as a sibling ticket under the same parent epic, link it on its `T`/`I` line, add a journal note listing the follow-up tickets, then resolve the ticket.
 
 ## Write
 
