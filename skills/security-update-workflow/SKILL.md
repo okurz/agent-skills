@@ -1,6 +1,6 @@
 ---
 name: security-update-workflow
-description: Use when fixing a CVE/VUL security bug for an RPM package across openSUSE and SUSE channels, coordinating version updates, submissions and bug-report tracking.
+description: Use when fixing a CVE/VUL security bug for an RPM package across openSUSE and SUSE channels, or triaging a queue of open high-priority security tickets and coordinating submissions.
 ---
 
 # Security update workflow
@@ -22,3 +22,13 @@ description: Use when fixing a CVE/VUL security bug for an RPM package across op
 - Verify the authenticated identity, check comments/reviews after submission, and revoke reopening or
   wrong-account submissions. Post the complete submission list with URLs to the bug, and correct the list
   when requests are revoked or closed.
+
+## Queue triage
+
+When asked to work the security queue, use the available Bugzilla queue-lookup skill to list open
+high-priority security incidents assigned to the user. Read each ticket and its comments, sort P1 before P2
+then nearest deadline, and group tickets by package and fixed upstream version. For each group check whether
+the fixed version already exists in the devel project and whether existing submissions cover every CVE;
+reuse those submissions and update every covered ticket instead of opening duplicates. Only create missing
+submissions after confirming coverage, then set processed tickets to assigned/in progress and comment the
+submission URLs. Report a table of ticket, package, fixed version, covered channels and gaps.
