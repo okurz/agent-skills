@@ -41,6 +41,23 @@ by itself, so a hand-written request has to do the same.
 - House style there: subject `[infra] <what> <where>` (add `[alert]` for alert tickets), description
   sections `## Observation`, then `## Acceptance criteria` with `* **AC1:** …`, then `## Suggestions`
   last, with `#<id>` references inline. One ticket per root cause.
+- Do not copy `size:` labels such as `size:S` into a proposed subject from existing tickets: the team
+  assigns them in joined estimation. Include one only when the user or team explicitly provided it.
+- Use this exact shape for a new ticket description; existing tickets may differ (for example `## Motivation`),
+  so do not copy their headings or labels:
+
+  ```text
+  ## Observation
+  <problem, evidence and links>
+
+  ## Acceptance criteria
+  * **AC1:** <outcome>
+  * **AC2:** <outcome>
+
+  ## Suggestions
+  * <follow-up>
+  ```
+
 - Verify with `redmine-fetcher <new id>` and report the URL.
 
 ## Text conventions
@@ -54,10 +71,11 @@ by itself, so a hand-written request has to do the same.
   `https://github.com/os-autoinst/openQA/pull/8188`.
 - 2-4 acceptance criteria, not one per assertion. Further work becomes sibling
   tickets under the same parent, never children of this ticket.
-- Headings and criteria are literal markdown: `## Motivation`, `## Acceptance criteria` and
-  `* **AC1:** text`. Re-read a proposed description for those exact characters before showing
-  it: a bold-only `**Motivation**`, a `###` heading or a bare `AC1:` is a defect, and after
-  publishing it costs a second note.
+- Headings and criteria are literal markdown: `## Observation`, `## Acceptance criteria`, `## Suggestions`
+  and `* **AC1:** text`, in that order with `## Suggestions` last. Re-read a proposed description for
+  those exact characters before showing it: a bold-only `**Observation**`, a `###` heading, a missing
+  section or a bare `AC1:` is a defect, and after publishing it costs a second note. Show the exact
+  subject and description in fenced code blocks so the literal formatting stays visible.
 - Hierarchy is `[saga]` -> `[epic]` -> user story/feature/bug: saga and epic are
   `coordination` tickets (the epic's parent is the saga), the story is an `action`
   ticket whose parent is the epic; the REST field is `parent_issue_id`. Three levels
