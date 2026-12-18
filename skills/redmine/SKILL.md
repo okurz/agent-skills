@@ -58,6 +58,8 @@ by itself, so a hand-written request has to do the same.
   * <follow-up>
   ```
 
+- Never leave a ticket `Blocked` without an assignee. When you create a ticket and the user
+  did not name an assignee, set `assignee_id` to the current user (`GET /users/current.json`).
 - Verify with `redmine-fetcher <new id>` and report the URL.
 
 ## Text conventions
