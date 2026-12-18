@@ -54,22 +54,26 @@ empty diff (a reply-only reaction) or with `--no-pre-push-review`. Push, reply w
 (`Public text`), update the cache, then wait again. Reply in the run that pushes: a batch over PRs
 or repos does not defer it.
 Replying belongs to this loop, which unlike `/address-review` reports the pushed fix in the thread it
-answers; an applied point without its reply is `unfinished`, not done.
+answers; an applied point that needs a reply is `unfinished` until answered. An obvious mechanical fix
+such as a conflict rebase or formatting change needs no comment: push and re-request review.
 
 ## Public text
 
 A thread reply is a statement about the project, written for a reviewer who never saw this session,
 not chat with the user: `Voice (chat)` does not apply to it.
 
-- **Reply where the point lives, and quote it.** An inline point gets its reply under that comment
-  (`POST /pulls/<n>/comments/<id>/replies`), so the thread shows the parent; resolve the thread once
-  its decision is recorded and nothing more is asked. A review with no inline comments gets one
-  conversation comment that opens with a permalink to it (`#pullrequestreview-<id>`,
-  `#discussion_r<id>`, `#issuecomment-<id>`).
-- **Open with the addressee and the quoted sentence.** `@handle in [<message>](<permalink>) you
-  wrote:`, then a blockquote of the sentence carrying the claim, cut with `[…]` to at most ~20
-  words, verbatim. A reply that starts mid-argument leaves the reader guessing whether it answers
-  one person or three.
+- **Reply where the point lives when a reply is needed.** An inline point gets its reply under that
+  comment (`POST /pulls/<n>/comments/<id>/replies`), so the thread shows the parent; resolve the
+  thread once its decision is recorded and nothing more is asked. A review with no inline comments
+  that needs a reply gets one conversation comment that opens with a permalink to it
+  (`#pullrequestreview-<id>`, `#discussion_r<id>`, `#issuecomment-<id>`). Skip the comment when a
+  conflict rebase, formatting fix, or other self-explanatory push already answers the point.
+- **Use the quoted format for human threads.** In an inline human comment or a multi-reviewer thread,
+  open with `@handle in [<message>](<permalink>) you wrote:`, then a blockquote of the sentence
+  carrying the claim, cut with `[…]` to at most ~20 words, verbatim. A reply that starts mid-argument
+  leaves the reader guessing whether it answers one person or three. For a bot-only hold or a simple
+  no-inline answer, `@bot Pushed <sha>: <one-line change>. Next: @bot re-reviews <sha>.` is enough;
+  omit the quote and permalink.
 - **One person per reply.** Two reviewers plus a bot on the same point get one addressed reply each,
   or `### @handle` sections in one comment; never one "you all" message.
 - **Cite the pinned tree**: `blob/<sha>/<path>#L<n>` at the reviewed head, not a bare `file:line`,
@@ -98,9 +102,10 @@ not chat with the user: `Voice (chat)` does not apply to it.
   "maintainers" and never calls an own rebase "unilateral": name the recommendation, or take the
   decision from the plan's `## Approvals`.
 - **Gate the post.** Write the body to the draft file with the file tool, confirm it with `test -f`
-  before naming the path in the report, and run `pr-reply-check --addressed <body>` (add
-  `--source <message>` when the quoted message is at hand, so each fragment is checked verbatim): no
-  `blocker` may remain, and the run must carry `--post-replies`. A draft reported without its file
+  before naming the path in the report, and run `pr-reply-check --addressed <body>` for the quoted
+  format (`pr-reply-check <body>` for the compact bot reply; add `--source <message>` when the quoted
+  message is at hand, so each fragment is checked verbatim): no `blocker` may remain, and the run
+  must carry `--post-replies`. A draft reported without its file
   is a claim the sweep checks; a draft reported by path alone leaves the reader to open a file, so
   paste its body in the session and keep the path as the pointer. Never reword a body after the
   facts step or soften a verified conclusion for tone: that rewrite is where a clear concession
