@@ -61,6 +61,21 @@ answers; an applied point without its reply is `unfinished`, not done.
 A thread reply is a statement about the project, written for a reviewer who never saw this session,
 not chat with the user: `Voice (chat)` does not apply to it.
 
+- **Reply where the point lives, and quote it.** An inline point gets its reply under that comment
+  (`POST /pulls/<n>/comments/<id>/replies`), so the thread shows the parent; resolve the thread once
+  its decision is recorded and nothing more is asked. A review with no inline comments gets one
+  conversation comment that opens with a permalink to it (`#pullrequestreview-<id>`,
+  `#discussion_r<id>`, `#issuecomment-<id>`).
+- **Open with the addressee and the quoted sentence.** `@handle in [<message>](<permalink>) you
+  wrote:`, then a blockquote of the sentence carrying the claim, cut with `[…]` to at most ~20
+  words, verbatim. A reply that starts mid-argument leaves the reader guessing whether it answers
+  one person or three.
+- **One person per reply.** Two reviewers plus a bot on the same point get one addressed reply each,
+  or `### @handle` sections in one comment; never one "you all" message.
+- **Cite the pinned tree**: `blob/<sha>/<path>#L<n>` at the reviewed head, not a bare `file:line`,
+  which goes stale the moment the code moves.
+- **Close with `Next:`** naming exactly one actor: `Next: @reviewer re-reviews <sha>.` A decision
+  says what happened; `Next:` says who moves next and keeps a thread from ending unowned.
 - **Name the subject.** A sentence that decides something names what it decides: "the PR", "the
   per-PID temp name", "commit <sha>". Never close on `this`, `it` or `that` alone.
 - **State one decision**, from a small vocabulary: `Pushed <sha>: …` with the real commit,
@@ -71,7 +86,9 @@ not chat with the user: `Voice (chat)` does not apply to it.
   before the push happened asserts something the branch does not show.
 - **Check a claim before conceding.** A concession names the evidence that supports the reviewer.
   When the claim is wrong, answer `No change: <file:line>` instead of agreeing to delete working
-  code; a reviewer's confidence, including a review bot's, is not evidence.
+  code; a reviewer's confidence, including a review bot's, is not evidence. A correction that
+  changes nothing for the reader, such as a moved path or a line count, stays out; state the current
+  path only where the reviewer acts on it.
 - **Never address the reviewer with an imperative** ("name the scenario", "point me at it"), and
   never ask them for evidence after the first round: state what the tree shows, or say there is
   none. One question is allowed only when the answer changes the next commit, and it names the
@@ -81,11 +98,13 @@ not chat with the user: `Voice (chat)` does not apply to it.
   "maintainers" and never calls an own rebase "unilateral": name the recommendation, or take the
   decision from the plan's `## Approvals`.
 - **Gate the post.** Write the body to the draft file with the file tool, confirm it with `test -f`
-  before naming the path in the report, and run `pr-reply-check <body>`: no `blocker` may remain,
-  and the run must carry `--post-replies`. A draft reported without its file is a claim the sweep
-  checks; a draft reported by path alone leaves the reader to open a file, so paste its body in the
-  session and keep the path as the pointer. Never reword a body after the facts step or soften a
-  verified conclusion for tone: that rewrite is where a clear concession turns into an ambiguous one.
+  before naming the path in the report, and run `pr-reply-check --addressed <body>` (add
+  `--source <message>` when the quoted message is at hand, so each fragment is checked verbatim): no
+  `blocker` may remain, and the run must carry `--post-replies`. A draft reported without its file
+  is a claim the sweep checks; a draft reported by path alone leaves the reader to open a file, so
+  paste its body in the session and keep the path as the pointer. Never reword a body after the
+  facts step or soften a verified conclusion for tone: that rewrite is where a clear concession
+  turns into an ambiguous one.
 
 ## Pushing
 
