@@ -12,10 +12,14 @@ REQUIRED = ("## Approvals", "## Gates", "## Session starter")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 LINK = re.compile(r"\]\(([^)#]+\.md)\)")
 STATUS_PREFIX = {"completed": "completed", "review": "done|review"}
+# Files that live in the plans dir but are not plans: the backlog and docs.
+NON_PLAN = {"todo.md", "README.md"}
 
 
 def plans(root):
     for path in sorted(root.rglob("*.md")):
+        if path.name in NON_PLAN:
+            continue
         yield path, path.parent.relative_to(root).as_posix()
 
 
