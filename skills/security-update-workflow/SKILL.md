@@ -18,7 +18,7 @@ description: Use when fixing a CVE/VUL security bug for an RPM package across op
   the contributor's job; the maintenance team creates the codestream/product PR and patchinfo.
 - Load the matching forge skills: `obs-authentication` and `obs-package-updates`, plus the available
   Bugzilla, IBS and SLFO Gitea skills. Submit via each forge's documented mechanism instead of inventing a
-  product PR or editing release-managed projects.
+  product PR or editing release-managed projects; OBS Factory updates always come from the devel project.
 - Verify the authenticated identity, check comments/reviews after submission, and revoke reopening or
   wrong-account submissions. Post the complete submission list with URLs to the bug, and correct the list
   when requests are revoked or closed.
