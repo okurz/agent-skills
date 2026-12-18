@@ -10,8 +10,9 @@ description: Use when submitting package updates to openSUSE OBS, including Fact
   dependencies, and build results; do not add a dependency update for a packaging error.
 - Check for existing requests first: `osc request list -s new <project> <package>` and `-s review`.
   Read the existing request before creating a duplicate.
-- Add the bug/CVE reference to the changelog or request message, e.g.
-  `CVE-YYYY-NNNNN (bsc#NNNNNN): update <pkg> to <version>`.
+- Reference every covered bug and CVE in both the changelog entry and the request message, e.g.
+  `CVE-YYYY-NNNNN (bsc#NNNNNN), CVE-YYYY-MMMMM (bsc#MMMMMM): update <pkg> to <version>`; a single bug or a
+  CVE-only list on a multi-CVE update is rejected in review as missing bsc references.
 - Factory: submit from the devel project only:
   `osc sr -m "<message>" <devel-project> <package> openSUSE:Factory`. Never use `--nodevelproject` from a
   `home:*` branch; `factory-auto` declines those with "Expected submission from devel package <project>/<package>".
