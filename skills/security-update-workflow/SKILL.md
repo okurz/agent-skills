@@ -25,7 +25,12 @@ description: Use when fixing a CVE/VUL security bug for an RPM package across op
   wrong-account submissions. Post the complete submission list with URLs to the bug, and correct the list
   when requests are revoked or closed. A review request like "missing bsc references for CVEs" means the
   changelog or submission text is incomplete: amend the changelog, push or resubmit, reopen or replace the
-  submission and update the ticket list.
+  submission and update the ticket list. If a request was accepted before the text fix, open a small
+  follow-up submission for the accepted channel to sync its changelog or description.
+- Record each submission's forge host, repository and ID in the ticket list, and keep a scheduled check's
+  submission list in sync whenever a request is superseded or replaced. During state checks report only
+  transitions (accepted, merged, released, declined, new human change requests), not bot rebuild noise,
+  re-approvals of unchanged code, or re-review churn triggered by a fresh build.
 
 ## Queue triage
 
