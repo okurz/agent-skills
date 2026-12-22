@@ -43,6 +43,7 @@ by itself, so a hand-written request has to do the same.
   last, with `#<id>` references inline. One ticket per root cause.
 - Do not copy `size:` labels such as `size:S` into a proposed subject from existing tickets: the team
   assigns them in joined estimation. Include one only when the user or team explicitly provided it.
+  New unestimated tickets stay status `New`; `Workable` is reserved for team-refined tickets with a size estimate.
 - Use this exact shape for a new ticket description unless a dedicated template below applies (lessons-learned
   tickets have their own shape); do not copy headings or labels from unrelated existing tickets:
 
