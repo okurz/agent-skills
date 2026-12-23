@@ -1,6 +1,6 @@
 ---
 name: redmine
-description: Use when reading, creating, or updating Redmine tickets on progress.opensuse.org (notes, status, assignee, priority, new tickets).
+description: Use when reading, creating, or updating Redmine tickets on progress.opensuse.org (notes, status, assignee, priority, new tickets, parent epics, relations).
 ---
 
 # Redmine tickets (progress.opensuse.org)
@@ -14,7 +14,11 @@ progress.opensuse.org answers every API path with the anubis proof-of-work inter
 "openSUSE check" page) instead of the JSON; the fetcher passes it through `~/.local/bin/anubis-get`
 by itself, so a hand-written request has to do the same. After fetching, compare `updated_on` with
 `created_on` and the journal count: zero journals with a newer update means notes were not
-retrieved, so re-fetch with the API key before concluding there is no discussion.
+retrieved, so re-fetch with the API key before concluding there is no discussion. Anonymous lists
+also hide issues from private projects, so a global filter can show fewer tickets than the logged-in
+browser: use the API key on the session for list/count checks and compare `total_count`. Relations
+and children are absent from fetcher output: read `GET /issues/<id>.json?include=relations` and
+`/issues.json?parent_id=<id>&status_id=*&limit=100`.
 
 ## Create
 
@@ -91,6 +95,10 @@ retrieved, so re-fetch with the API key before concluding there is no discussion
 - Propose the parent epic for context when creating a ticket: link the existing
   epic via `parent_issue_id`, or name the new `[epic]` coordination ticket and the
   `[saga]` it belongs under.
+- To place existing tickets, list open epics (`tracker_id=6&status_id=o`) and their children and
+  match by sibling precedent, not title alone; cross-project parents are normal. For a ticket about
+  an introduced limit or configuration, find the original ticket in the commit history and reuse its
+  parent epic. Check `include=relations` before proposing to close: blockers are not in journals.
 
 ## Lessons learned tickets
 
@@ -150,7 +158,9 @@ the fields that change:
   Unset an assignee with `assigned_to_id: ""`; set a target version with `fixed_version_id` from
   `/projects/<id>/versions.json` using an **open** version: the list also contains closed and
   inherited versions with duplicate names (e.g. `future`), and a closed id fails with 422
-  "Target version is not included in the list".
+  "Target version is not included in the list". Set a parent with `parent_issue_id` (empty string
+  clears it); add a relation with `POST /issues/<id>/relations.json` and
+  `{"relation":{"issue_to_id":<id>,"relation_type":"relates"}}`, then verify via `include=relations`.
 - IDs come from the ticket JSON, not its labels. Look them up in the same call:
   `GET /issues/<id>.json` (status/assignee/priority carry `id`), `GET /issue_statuses.json`
   (`/statuses.json` is 404 on progress.opensuse.org).
