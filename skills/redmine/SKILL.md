@@ -12,7 +12,9 @@ description: Use when reading, creating, or updating Redmine tickets on progress
 overrides. The file is `key = value`, so strip whitespace around both parts when parsing it.
 progress.opensuse.org answers every API path with the anubis proof-of-work interstitial (403 and an
 "openSUSE check" page) instead of the JSON; the fetcher passes it through `~/.local/bin/anubis-get`
-by itself, so a hand-written request has to do the same.
+by itself, so a hand-written request has to do the same. After fetching, compare `updated_on` with
+`created_on` and the journal count: zero journals with a newer update means notes were not
+retrieved, so re-fetch with the API key before concluding there is no discussion.
 
 ## Create
 
@@ -40,7 +42,10 @@ by itself, so a hand-written request has to do the same.
   142/208/134/188.
 - House style there: subject `[infra] <what> <where>` (add `[alert]` for alert tickets), description
   sections `## Observation`, then `## Acceptance criteria` with `* **AC1:** …`, then `## Suggestions`
-  last, with `#<id>` references inline. One ticket per root cause.
+  last, with `#<id>` references inline. One ticket per root cause. Other projects use a
+  component prefix instead of `[infra]` (e.g. `[qem-bot] <job name> fails with <error>` for
+  bot-ng CI failures); CI failure tickets embed the failing job URL, the error line or traceback,
+  timestamps, and whether later runs recovered.
 - Do not copy `size:` labels such as `size:S` into a proposed subject from existing tickets: the team
   assigns them in joined estimation. Include one only when the user or team explicitly provided it.
   New unestimated tickets stay status `New`; `Workable` is reserved for team-refined tickets with a size estimate.
@@ -59,16 +64,14 @@ by itself, so a hand-written request has to do the same.
   * <follow-up>
   ```
 
-- Never leave a ticket `Blocked` without an assignee. When you create a ticket and the user
-  did not name an assignee, set `assignee_id` to the current user (`GET /users/current.json`).
+- Do NOT assign tickets to teammates. Team members self-pick from target version `Ready`; leave new tickets unassigned in `Ready` with the right tags/category so they are attractive to pick up. Never leave a ticket `Blocked` without an assignee: when creating a ticket and the user did not name an assignee, set `assigned_to_id` to the current user (`GET /users/current.json`) only when the ticket records okurz's own blockage; otherwise leave it unassigned. `assignee_id` is silently ignored (204 on PUT, field stays unset).
 - Verify with `redmine-fetcher <new id>` and report the URL.
 
 ## Text conventions
 
 - Do not hard-wrap the description or notes: one paragraph per line, Redmine wraps
   and renders markdown itself.
-- Reference Redmine tickets as `#<id>`; never write `poo#<id>` in Redmine text, that
-  prefix belongs to commit messages and job links where openQA tooling parses it.
+- Reference Redmine tickets as `#<id>` even in short notes: write `Duplicating #211842`, never a bare `211842` (no auto-link without the `#`). Never write `poo#<id>` in Redmine text, that prefix belongs to commit messages and job links where openQA tooling parses it.
 - Refer to pull/merge requests by full URL, never as `#<n>`: Redmine auto-links `#<n>`
   to issue n, so `PR #8188` points at issue 8188. Write
   `https://github.com/os-autoinst/openQA/pull/8188`.
@@ -121,7 +124,7 @@ the fields that change:
   "issue": {
     "notes": "text",
     "status_id": 12,
-    "assignee_id": 7,
+    "assigned_to_id": 7,
     "priority_id": 4
   }
 }
@@ -130,6 +133,12 @@ the fields that change:
 - `notes` appends a journal entry; put the MR/PR link on its own line. Journals cannot
   be edited through the REST API (`GET /journals/<id>.json` is 404), so proofread the
   note first; a correction is another note.
+- Issue tags use the `redmineup_tags` plugin, which does not expose tags in the REST API
+  response (`include=tags` is ignored). Set them with `PUT` field `issue[tag_list]` as a JSON
+  **array** of tag names (a comma-separated string returns 500). Verify by listing issues through
+  the `issue_tags` filter: `/issues.json?project_id=<id>&status_id=*&f[]=issue_tags&op[issue_tags]==&v[issue_tags][]=<tag>`.
+  Unset an assignee with `assigned_to_id: ""`; set a target version with `fixed_version_id`
+  (look up ids at `/projects/<id>/versions.json`).
 - IDs come from the ticket JSON, not its labels. Look them up in the same call:
   `GET /issues/<id>.json` (status/assignee/priority carry `id`), `GET /issue_statuses.json`
   (`/statuses.json` is 404 on progress.opensuse.org).
@@ -142,9 +151,19 @@ public data anonymously and only the write fails with 403. Writes sit behind the
 solve the challenge in the session that sends the PUT and reuse that session; a fresh session
 without the challenge cookie is answered by the interstitial instead of a result.
 
-Policy: show the exact note text, or subject and description for a new ticket, first; write only
-after explicit approval, then verify with `redmine-fetcher <id>`. Leave the ticket In Progress until the MR
+Policy: show the exact note text, or subject and description for a new ticket, first; write only after explicit approval (except the low-risk pre-approved backlog metadata in "Working okurz's PO backlog" below), then verify with `redmine-fetcher <id>`. Leave the ticket In Progress until the MR
 is merged. On missing token, 401, or 403, hand the note text to the user for manual entry.
 
 Scope: notes, status, assignee, priority on existing tickets, and creation of single tickets.
 Deletion, attachments, and bulk edits are out of scope.
+
+## Working okurz's PO backlog
+
+- okurz is Product Owner of SUSE QE Tools. He never assigns tickets to individuals; people pick up from the `Ready` backlog themselves.
+- To route work: leave the ticket untouched and unassigned, and tell okurz privately (not in a public comment or team channel) `suggest <name> could pick this up`. Keep any who-works-on-what mapping internal, derived from ticket/commit evidence; never publish it or use it to assign.
+- Make tickets attractive to self-pick: clear `[component]` title, `## Observation` with evidence links, `## Motivation`/user value, 2–4 testable acceptance criteria, actionable `## Suggestions`, correct tags and category, target version `Ready`, unassigned. Do not add a size estimate or `size:*` label — sizing is a team decision; only mention a concrete technical constraint as a fact in Observation/Suggestions.
+- Pre-approved without asking: memory/skill updates, read-only investigation, drafting, and backlog-metadata edits (tags, target version, priority, category, related-ticket links, `New`↔`Workable`) on any ticket in okurz's PO scope projects (46 SUSE QA (private), 125 openQA Infrastructure, 115 QA).
+- Still ask okurz first: any assignment change, `Resolved`/`Rejected`/`Closed` transition, Slack/email send, public comment on someone else's ticket, content rewrite of someone else's description/acceptance criteria (propose exact rewrite first), any Git/GitLab/GitHub write, any host/system change.
+- Priority order for his PO work: (1) team blocked or urgent deadlines/alerts, (2) decisions/questions awaiting his PO input, (3) ticket attractiveness, (4) reporting/admin, (5) long-term shaping. Urgency signals: `alert` tag or due date/SLA tags, `Blocked` with an explicit dependency/deadline, direct Slack/email questions awaiting reply, active failing infra/CI alerts. Surface the single most urgent one first.
+- For a decision awaiting his input, draft the recommended answer plus one-line reasoning and the exact place it would go (ticket note/Slack reply/email); wait for his go before posting.
+- Never send/post externally as okurz without approval, never invent commitments/deadlines/positions; treat personnel/performance topics as sensitive unless he opens them.
