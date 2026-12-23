@@ -100,16 +100,19 @@ Create the ticket with this template:
 
 ```markdown
 ## Motivation
+
 <what happened, impact and links>
 
 ## Acceptance criteria
-* **AC1:** A [Five-Whys](https://en.wikipedia.org/wiki/Five_whys) analysis has been conducted and results documented
-* **AC2:** Improvements are planned
+
+- **AC1:** A [Five-Whys](https://en.wikipedia.org/wiki/Five_whys) analysis has been conducted and results documented
+- **AC2:** Improvements are planned
 
 ## Suggestions
-* Conduct "Five-Whys" analysis for the topic
-* Identify follow-up tasks in tickets
-* Organize a call to conduct the 5 whys
+
+- Conduct "Five-Whys" analysis for the topic
+- Identify follow-up tasks in tickets
+- Organize a call to conduct the 5 whys
 ```
 
 After the team session, edit the description to append `## What Happened?` and `## Five Whys` below `## Suggestions`. In `## Five Whys`, number each why question and label answers `A<q>-<n>:` with nested tasks `T<q>-<a>-<n>:` (or improvements `I<q>-<a>-<n>:`) that link the follow-up ticket or PR; mark unfinished items `*TODO*` and completed items `*DONE*`. File each follow-up as a sibling ticket under the same parent epic, link it on its `T`/`I` line, add a journal note listing the follow-up tickets, then resolve the ticket.
@@ -135,10 +138,19 @@ the fields that change:
   note first; a correction is another note.
 - Issue tags use the `redmineup_tags` plugin, which does not expose tags in the REST API
   response (`include=tags` is ignored). Set them with `PUT` field `issue[tag_list]` as a JSON
-  **array** of tag names (a comma-separated string returns 500). Verify by listing issues through
-  the `issue_tags` filter: `/issues.json?project_id=<id>&status_id=*&f[]=issue_tags&op[issue_tags]==&v[issue_tags][]=<tag>`.
-  Unset an assignee with `assigned_to_id: ""`; set a target version with `fixed_version_id`
-  (look up ids at `/projects/<id>/versions.json`).
+  **array** of tag names (a comma-separated string returns 500). Reuse existing tags from
+  `GET /auto_completes/redmine_tags?term=<text>` and verify them from the issue HTML `Tags:` block
+  or the `issue_tags` filter (`/issues.json?project_id=<id>&status_id=*&f[]=issue_tags&op[issue_tags]==&v[issue_tags][]=<tag>`).
+  Team scopes are tags: the infra backlog query filters `issue_tags = infra`, the flow backlog
+  filters `issue_tags = flow`, and the dev backlog is the default with neither tag (all open
+  issues in version `Ready`). Add the scope tag plus a component tag such as `osd`, `telegraf`,
+  `nginx`, `postgresql`, `webui` or `performance`. Check what a saved query filters on by reading
+  the hidden `f[]`/`op[...]`/`v[...]` inputs on `/issues?query_id=<id>`; REST has no query endpoint
+  (`/queries/<id>.json` is 404).
+  Unset an assignee with `assigned_to_id: ""`; set a target version with `fixed_version_id` from
+  `/projects/<id>/versions.json` using an **open** version: the list also contains closed and
+  inherited versions with duplicate names (e.g. `future`), and a closed id fails with 422
+  "Target version is not included in the list".
 - IDs come from the ticket JSON, not its labels. Look them up in the same call:
   `GET /issues/<id>.json` (status/assignee/priority carry `id`), `GET /issue_statuses.json`
   (`/statuses.json` is 404 on progress.opensuse.org).
@@ -148,8 +160,10 @@ per tool call, explicit `timeout`, reuse the fetcher's config loader, never prin
 retry once on `503 server busy` (single-slot endpoints). Before a write, confirm the token is
 non-empty and `GET /users/current.json` returns your login: an empty or wrong key still reads
 public data anonymously and only the write fails with 403. Writes sit behind the same frontend, so
-solve the challenge in the session that sends the PUT and reuse that session; a fresh session
-without the challenge cookie is answered by the interstitial instead of a result.
+solve the challenge in a session that sends the PUT and reuse that session with the
+`X-Redmine-API-Key` header set on the session itself (the solver's `fetch(url, session)` re-gets
+the URL after solving with that session; without the header it gets the interstitial again). A
+fresh headerless session is answered by the interstitial instead of a result.
 
 Policy: show the exact note text, or subject and description for a new ticket, first; write only after explicit approval (except the low-risk pre-approved backlog metadata in "Working okurz's PO backlog" below), then verify with `redmine-fetcher <id>`. Leave the ticket In Progress until the MR
 is merged. On missing token, 401, or 403, hand the note text to the user for manual entry.
