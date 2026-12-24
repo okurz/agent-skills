@@ -143,7 +143,10 @@ More than one own open PR that owes an answer: `/pr-sweep` drives the loop inste
   contradict each other.
 - **Test isolation**: openQA's `TEST_PG_PATH` defaults to one fixed `/dev/shm/tpg`, so concurrent suites
   share a cluster. Give each session its own (`/dev/shm/tpg-sweep-<PR#>`), or run only the tests that
-  touch the diff and leave the full matrix to PR CI.
+  touch the diff and leave the full matrix to PR CI. Stop and remove your cluster before the session
+  ends (`pg_ctl -D "$TEST_PG_PATH" -s -m fast stop && rm -rf "$TEST_PG_PATH"`), including after failed
+  or timed-out runs. `pr-sweep` reaps its own per-PR cluster after the session exits or times out and
+  reaps stale clusters without client connections when it starts.
 - **Resume**: `<cache>/<slug>.json` records the head each session worked on, `<cache>/logs/<slug>.log`
   its JSONL transcript, so a run started with `setsid … &` can be tailed from a later call. A session
   killed at the timeout leaves its checkout mid-operation: that reports as `unfinished` with the command
