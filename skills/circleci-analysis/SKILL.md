@@ -9,7 +9,7 @@ Locate the failed CircleCI job from the PR check, fetch only its failed step out
 
 ## Working access
 
-Use a read-only CircleCI token from the user's local secret storage (a 0600 file named `circleci_ro_token` in their secrets directory) or an environment variable; ask for its location if none is configured. Send it as the `Circle-Token` header. Never print it, put it on a shell command line, or copy it into a repository or skill. Run the HTTP calls inside `ctx_execute` (Python `urllib`) so the token and raw logs stay out of the conversation.
+Use a read-only CircleCI token from the user's local secret storage (a `circleci_ro_token` file in their secrets directory) or an environment variable; ask for its location if none is configured. Send it as the `Circle-Token` header. Never print it, put it on a shell command line, or copy it into a repository or skill. Run the HTTP calls inside `ctx_execute` (Python `urllib`) so the token and raw logs stay out of the conversation.
 
 ## Find the failed job
 
@@ -17,11 +17,11 @@ Use a read-only CircleCI token from the user's local secret storage (a 0600 file
 
    `gh api repos/:owner/:repo/commits/<sha>/statuses --jq '.[]|select(.state=="failure")|{context,description,target_url}'`
 
-   The description names a `circleci run get <run-id> --failure-report` command; `target_url` contains the workflow UUID and job UUID. `gh pr checks <n>` gives the check name and link too.
+   The description names a `circleci run get <run-id> --failure-report` command; the run id is not the job number, so use the workflow/job UUIDs from `target_url` or `gh pr checks <n>`.
 
 2. Get workflow jobs with `GET https://circleci.com/api/v2/workflow/<workflow-id>/job`. The `items` array has each job's `id` (UUID), `job_number`, `name` and `status`; select the failed job.
 
-3. Get step metadata with `GET https://circleci.com/api/v1.1/project/gh/<owner>/<repo>/<job-number>`. The API v2 `/job/<job-number>` path returns 404 for project jobs; use this v1.1 path. Find the action with `status == "failed"` and read its `output_url`.
+3. Get step metadata with `GET https://circleci.com/api/v1.1/project/gh/<owner>/<repo>/<job-number>`. The v2 project job endpoint omits step action `output_url` (the bare `/api/v2/job/<job-number>` path returns 404), so use this v1.1 path. Find the action with `status == "failed"` and read its `output_url`.
 
 4. Fetch `output_url` with the same token header. The response is JSON (or JSON lines) with `message` chunks. Concatenate the text and print only matches for `Failed test`, `Result: FAIL`, `Test Summary Report`, `Bail out`, `Files=`, `not ok`, plus a few surrounding lines; keep the full output out of context.
 
