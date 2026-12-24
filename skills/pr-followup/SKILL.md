@@ -39,8 +39,9 @@ cache cannot see that thread.
 ## Reacting
 
 Evaluate each new item with the `code-review` skill, then present the fix set, prevention findings
-and draft thread replies, with each reply body pasted in full, and pause for approval before
-editing or pushing. Unattended application
+and draft thread replies in one `Blocked on you:` decision block (AGENTS.md `Turn Endings`) with an
+index-first draft packet: numbered index, at most two full bodies, `Next: drafts <nos>`. Pause for
+approval before editing or pushing. Unattended application
 (`--auto`) is allowed only when the user pre-authorized it; a `/pr-sweep` session is unattended
 (`PR_SWEEP=1`), so it reports its fix set and stops instead of pausing, and applies no code unless
 `PR_SWEEP_APPLY=1` (`--apply`) and posts no reply unless `PR_SWEEP_APPLY_COMMENTS=1`
@@ -154,5 +155,6 @@ More than one own open PR that owes an answer: `/pr-sweep` drives the loop inste
 
 Stop when nothing is actionable and the PR is green, when the user stops the loop, or when the
 remaining work is human-only (approval, label) or would hold the session for days: record
-`## Blocked` with the read-only verification command in the plan or hand off, and name the exact
-command that resumes the watch.
+`## Blocked` with the read-only verification command in the plan or hand off, name the exact
+command that resumes the watch, and emit one decision block. Do not schedule repeated reminders;
+a timer run that sees the same blocker writes nothing and exits 0.
