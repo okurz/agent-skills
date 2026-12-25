@@ -8,6 +8,7 @@ configuration is not here: it stays in [okurz/opencode-config](https://github.co
 | Skill | Use when |
 |---|---|
 | [bevy-game](skills/bevy-game/SKILL.md) | a Rust/Bevy 3D game, its effects, UI, audio or trailer is built or verified |
+| [project-expose-video](skills/project-expose-video/SKILL.md) | a Slack exposé, announcement screenshots or demo/trailer video is created or delivered |
 | [branch-triage](skills/branch-triage/SKILL.md) | local branches or open pull requests need triage |
 | [circleci-analysis](skills/circleci-analysis/SKILL.md) | a GitHub PR check is a CircleCI job and its failure log or cause is needed |
 | [code-review](skills/code-review/SKILL.md) | review comments, reviewer feedback or a pre-push review are addressed |
