@@ -18,6 +18,7 @@ configuration is not here: it stays in [okurz/opencode-config](https://github.co
 | [hackweek](skills/hackweek/SKILL.md) | Hack Week project pages are read, drafted or formatted |
 | [leap-sync](skills/leap-sync/SKILL.md) | Leap packages are synced from Factory or OBS build dependencies fail |
 | [obs-authentication](skills/obs-authentication/SKILL.md) | osc credentials, keyring/SSH auth or wrong-account requests are handled |
+| [obs-github-package](skills/obs-github-package/SKILL.md) | a GitHub project is packaged in OBS or OBS builds are wired to GitHub pushes |
 | [obs-package-updates](skills/obs-package-updates/SKILL.md) | package updates are submitted to openSUSE OBS Factory, Leap or Backports |
 | [openqa-llm-investigate](skills/openqa-llm-investigate/SKILL.md) | prompts, verdicts or classification of openqa-llm-investigate change |
 | [openqa-log-analysis](skills/openqa-log-analysis/SKILL.md) | openQA job logs are read or a failed openQA test is diagnosed |
