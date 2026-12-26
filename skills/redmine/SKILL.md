@@ -141,9 +141,11 @@ the fields that change:
 }
 ```
 
-- `notes` appends a journal entry; put the MR/PR link on its own line. Journals cannot
-  be edited through the REST API (`GET /journals/<id>.json` is 404), so proofread the
-  note first; a correction is another note.
+- `notes` appends a journal entry; put the MR/PR link on its own line. When the note
+  carries a PR/MR URL, also assign the ticket to yourself (`assigned_to_id` from
+  `/users/current.json`) so the pending review has an owner. Journals cannot be edited
+  through the REST API (`GET /journals/<id>.json` is 404), so proofread the note first;
+  a correction is another note.
 - Issue tags use the `redmineup_tags` plugin, which does not expose tags in the REST API
   response (`include=tags` is ignored). Set them with `PUT` field `issue[tag_list]` as a JSON
   **array** of tag names (a comma-separated string returns 500). Reuse existing tags from
@@ -175,7 +177,7 @@ solve the challenge in a session that sends the PUT and reuse that session with 
 the URL after solving with that session; without the header it gets the interstitial again). A
 fresh headerless session is answered by the interstitial instead of a result.
 
-Policy: show the exact note text, or subject and description for a new ticket, first; write only after explicit approval (except the low-risk pre-approved backlog metadata in "Working okurz's PO backlog" below), then verify with `redmine-fetcher <id>`. Leave the ticket In Progress until the MR
+Policy: show the exact note text and status/assignee change, or subject and description for a new ticket, first; write only after explicit approval (except the low-risk pre-approved backlog metadata in "Working okurz's PO backlog" below), then verify with `redmine-fetcher <id>`. Leave the ticket In Progress until the MR
 is merged. On missing token, 401, or 403, hand the note text to the user for manual entry.
 
 Scope: notes, status, assignee, priority on existing tickets, and creation of single tickets.
