@@ -27,6 +27,8 @@ description: Use when fixing a CVE/VUL security bug for an RPM package across op
   changelog or submission text is incomplete: amend the changelog, push or resubmit, reopen or replace the
   submission and update the ticket list. If a request was accepted before the text fix, open a small
   follow-up submission for the accepted channel to sync its changelog or description.
+- On VUL/CVE security bugs, never set RESOLVED FIXED directly: post the verification evidence and reassign
+  the bug back to the Security team, who track and close it.
 - Record each submission's forge host, repository and ID in the ticket list, and keep a scheduled check's
   submission list in sync whenever a request is superseded or replaced. During state checks report only
   transitions (accepted, merged, released, declined, new human change requests), not bot rebuild noise,
